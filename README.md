@@ -105,3 +105,12 @@ Verify the actual data volume and generated outputs before claiming specific row
 
 ## Automated run
 A GitHub Actions workflow is included at `.github/workflows/run-analysis.yml`. It starts a temporary MySQL 8 service, downloads World Bank data, loads the schema and dataset, executes the SQL analysis, generates charts, and uploads the CSV and chart images as a downloadable workflow artifact. It runs on pushes to `main` and can also be started manually from the Actions tab.
+
+
+## Interactive dashboard
+
+The interactive **Global Population Insights** dashboard is available from the `docs/` folder and is deployed with GitHub Pages. It loads World Bank indicators directly in the browser and provides year, region and country filters, KPI cards, trend charts, regional comparisons and a country detail table.
+
+Dashboard URL: https://imranalam-123.github.io/world-population-analysis/
+
+The first page load downloads indicator series from the World Bank API and may take a short time. An internet connection is required.
