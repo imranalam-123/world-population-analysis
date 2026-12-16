@@ -1,0 +1,16 @@
+{
+  "name": "Global Population Insights",
+  "dataColors": [
+    "#2457A7",
+    "#12A6A6",
+    "#F2A541",
+    "#7A63B8",
+    "#D96C75",
+    "#5B8C5A",
+    "#64748B",
+    "#94A3B8"
+  ],
+  "background": "#F5F7FB",
+  "foreground": "#172033",
+  "tableAccent": "#2457A7"
+}
