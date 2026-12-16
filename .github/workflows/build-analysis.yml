@@ -1,0 +1,81 @@
+name: Build population analysis
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: world_population
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Wait for MySQL
+        run: |
+          for i in {1..30}; do
+            mysqladmin ping -h127.0.0.1 -uroot -proot && break
+            sleep 2
+          done
+
+      - name: Create database schema
+        run: mysql -h127.0.0.1 -uroot -proot < sql/schema.sql
+
+      - name: Download World Bank indicators
+        run: python src/download_data.py
+
+      - name: Load data into MySQL
+        env:
+          MYSQL_HOST: 127.0.0.1
+          MYSQL_PORT: 3306
+          MYSQL_USER: root
+          MYSQL_PASSWORD: root
+          MYSQL_DATABASE: world_population
+        run: python src/load_mysql.py
+
+      - name: Generate analysis and charts
+        run: python src/analyze.py
+
+      - name: Validate MySQL table
+        run: |
+          mysql -h127.0.0.1 -uroot -proot world_population -e "
+            SELECT COUNT(*) AS total_records,
+                   COUNT(DISTINCT country_code) AS countries,
+                   MIN(year) AS first_year,
+                   MAX(year) AS last_year
+            FROM population_data;
+          "
+
+      - name: Upload dataset and charts as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-population-analysis-results
+          path: |
+            data/world_population.csv
+            outputs/charts/*.png
+          retention-days: 14
