@@ -58,6 +58,9 @@ jobs:
           MYSQL_DATABASE: world_population
         run: python src/load_mysql.py
 
+      - name: Run SQL analysis queries
+        run: mysql -h127.0.0.1 -uroot -proot world_population < sql/analysis_queries.sql
+
       - name: Generate analysis and charts
         run: python src/analyze.py
 
