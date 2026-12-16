@@ -6,7 +6,7 @@ This folder contains the model, measures, theme and layout specification for a P
 
 Run the repository workflow and download the `world-population-analysis-results` artifact from the successful GitHub Actions run. Extract `data/world_population.csv` to a local folder.
 
-The verified pipeline previously produced 16,965 country-year records across 261 country/economy codes for 1960–2024. Treat those figures as run-specific; refreshes can change as the World Bank updates its data.
+The earlier verified artifact contained 16,965 rows, including 2,860 World Bank aggregate rows. The downloader now filters aggregates again after metadata enrichment. Use only the fresh artifact generated after that fix; expected row and country counts are lower and can change as World Bank data is updated.
 
 ## 2. Load the CSV into Power BI Desktop
 
