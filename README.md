@@ -101,3 +101,7 @@ The downloader filters out aggregate regions to avoid double-counting country-le
 - Created 7+ visualisations with Pandas, Matplotlib and Seaborn to communicate global population patterns and regional disparities.
 
 Verify the actual data volume and generated outputs before claiming specific row counts or chart counts on a resume.
+
+
+## Automated run
+A GitHub Actions workflow is included at `.github/workflows/run-analysis.yml`. It starts a temporary MySQL 8 service, downloads World Bank data, loads the schema and dataset, executes the SQL analysis, generates charts, and uploads the CSV and chart images as a downloadable workflow artifact. It runs on pushes to `main` and can also be started manually from the Actions tab.
