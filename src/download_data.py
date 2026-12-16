@@ -90,6 +90,13 @@ def main():
     combined["region"] = combined["api_region"].fillna(combined["region"])
     combined.drop(columns=["api_region"], inplace=True)
 
+    # Filter again after metadata enrichment: the API region field can reintroduce
+    # aggregate entities (for example, World and income-group totals).
+    combined = combined[
+        combined["region"].ne("Aggregates")
+        & combined["income_group"].ne("Aggregates")
+    ].copy()
+
     combined["year"] = combined["year"].astype("Int64")
     combined = combined.dropna(subset=["country_code", "year"])
     combined["year"] = combined["year"].astype(int)
