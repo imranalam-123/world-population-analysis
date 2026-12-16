@@ -1,0 +1,71 @@
+-- Power BI measures for the single-table model: population_data
+-- Import data/world_population.csv and name the table population_data.
+
+Total Population =
+SUM ( population_data[population] )
+
+Country / Economy Count =
+DISTINCTCOUNT ( population_data[country_code] )
+
+Latest Available Year =
+CALCULATE (
+    MAX ( population_data[year] ),
+    REMOVEFILTERS ( population_data[year] )
+)
+
+Population - Latest Available Year =
+VAR LatestYear = [Latest Available Year]
+RETURN
+    CALCULATE (
+        [Total Population],
+        REMOVEFILTERS ( population_data[year] ),
+        population_data[year] = LatestYear
+    )
+
+Population - Previous Year =
+VAR SelectedYear = MAX ( population_data[year] )
+RETURN
+    CALCULATE (
+        [Total Population],
+        REMOVEFILTERS ( population_data[year] ),
+        population_data[year] = SelectedYear - 1
+    )
+
+Population YoY Change =
+[Total Population] - [Population - Previous Year]
+
+Population YoY Change % =
+DIVIDE ( [Population YoY Change], [Population - Previous Year] )
+
+Average Population Growth % =
+AVERAGE ( population_data[population_growth_pct] )
+
+Population Density (people / sq. km) =
+DIVIDE (
+    SUMX (
+        population_data,
+        population_data[population_density] * population_data[population]
+    ),
+    [Total Population]
+)
+
+Urban Population =
+SUM ( population_data[urban_population] )
+
+Rural Population =
+SUM ( population_data[rural_population] )
+
+Urbanisation % =
+DIVIDE ( [Urban Population], [Total Population] ) * 100
+
+Average Life Expectancy (years) =
+AVERAGE ( population_data[life_expectancy] )
+
+Country Population Rank =
+RANKX (
+    ALLSELECTED ( population_data[country_name] ),
+    [Total Population],
+    ,
+    DESC,
+    DENSE
+)
