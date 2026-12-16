@@ -1,0 +1,71 @@
+-- Create this calculated table first.
+Calendar =
+DISTINCT (
+    SELECTCOLUMNS (
+        PopulationData,
+        "Year", PopulationData[year]
+    )
+)
+
+-- Create a one-to-many relationship:
+-- Calendar[Year] (1) -> PopulationData[year] (*)
+
+-- Core measures
+Population =
+SUM ( PopulationData[population] )
+
+Population (Selected Year) =
+VAR SelectedYear = MAX ( Calendar[Year] )
+RETURN
+    CALCULATE (
+        [Population],
+        KEEPFILTERS ( Calendar[Year] = SelectedYear )
+    )
+
+Population (Latest Available Year) =
+VAR LatestYear =
+    CALCULATE ( MAX ( PopulationData[year] ), REMOVEFILTERS ( PopulationData ) )
+RETURN
+    CALCULATE (
+        [Population],
+        REMOVEFILTERS ( Calendar ),
+        Calendar[Year] = LatestYear
+    )
+
+Countries =
+DISTINCTCOUNT ( PopulationData[country_code] )
+
+Average Population Growth (%) =
+AVERAGE ( PopulationData[population_growth_pct] )
+
+Population Density (Average) =
+AVERAGE ( PopulationData[population_density] )
+
+Urban Population =
+SUM ( PopulationData[urban_population] )
+
+Rural Population =
+SUM ( PopulationData[rural_population] )
+
+Urbanisation Rate (%) =
+DIVIDE ( [Urban Population], [Population] ) * 100
+
+Average Life Expectancy (Years) =
+AVERAGE ( PopulationData[life_expectancy] )
+
+Population Previous Year =
+VAR CurrentYear = MAX ( Calendar[Year] )
+RETURN
+    CALCULATE (
+        [Population],
+        FILTER ( ALL ( Calendar[Year] ), Calendar[Year] = CurrentYear - 1 )
+    )
+
+Population Change YoY (%) =
+DIVIDE ( [Population] - [Population Previous Year], [Population Previous Year] ) * 100
+
+-- Suggested formatting:
+-- Population measures: whole number with thousands separators
+-- Percentage measures: 1 or 2 decimal places
+-- Population Density (Average): 1 decimal place
+-- Average Life Expectancy (Years): 1 decimal place
